@@ -253,13 +253,14 @@ visionos:
       --md-ripple-color: transparent;
     }
     /* HA 2026 sizes menu rows with fixed widths tuned for the native 4px
-       start margin — recomputing from those left a dead strip of glass at
-       the panel's right edge. Size rows from the panel width instead, so
-       the pill's own margins are the only inset (symmetric 8px) and the
-       trailing badge never clips. The collapsed icon rail keeps native
-       4px margins. */
+       start margin — and a width computed from --ha-sidebar-width still
+       left a dead strip of glass on the right (that var does not resolve
+       to the live panel width where card-mod injects). Size rows fluidly
+       instead: 100% of the row's own container minus the pill margins,
+       so the margins are the only inset (symmetric 8px) whatever the
+       sidebar width is. The collapsed icon rail keeps native 4px margins. */
     :host([expanded]) ha-list-item-button {
-      width: calc(var(--ha-sidebar-width, 256px) - 16px) !important;
+      width: calc(100% - 16px) !important;
     }
     :host(:not([expanded])) ha-list-item-button {
       margin: 3px 4px;
