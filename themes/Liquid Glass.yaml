@@ -98,19 +98,25 @@ Liquid Glass:
       backdrop-filter: none !important;
     }
     /* Floating geometry (wide screens): the panel floats on 10px margins
-       (+20px of shell width) and is 32px narrower than the stock sidebar —
-       sized to its content instead of the fixed 256px, so there is no dead
-       glass beside the rows and the dashboard gets the freed space back.
-       Net: shell = sidebar width − 12px; the dashboard padding follows,
-       keeping the 10px floating gap beside the panel. :host([open]) lets
-       HA's own "sidebar hidden" rule (padding 0) still win when the
-       sidebar is toggled off. */
+       (+20px of shell width) and, expanded, is 32px narrower than the
+       stock sidebar — sized to its content instead of the fixed 256px, so
+       there is no dead glass beside the rows and the dashboard gets the
+       freed space back. Net: shell = sidebar width − 12px. The collapsed
+       icon rail is only 56px natively — the same −12px would crush it —
+       so a max() floor keeps the collapsed shell at 76px (56px rail +
+       the two floating margins). The dashboard padding mirrors the shell
+       (same max()), keeping the 10px gap beside the panel; the last rule
+       mirrors HA's own "sidebar hidden" case so padding still drops to 0
+       when the sidebar is toggled off. */
     @media (min-width: 875px) {
       .sidebar-shell {
-        width: calc(var(--ha-sidebar-width) - 12px) !important;
+        width: max(calc(var(--ha-sidebar-width) - 12px), calc(76px + var(--safe-area-inset-left, 0px))) !important;
       }
-      :host([open]) .app-content {
-        padding-inline-start: calc(var(--ha-sidebar-width) - 12px) !important;
+      .app-content {
+        padding-inline-start: max(calc(var(--ha-sidebar-width) - 12px), calc(76px + var(--safe-area-inset-left, 0px))) !important;
+      }
+      :host([type="dismissible"]:not([open])) .app-content {
+        padding-inline-start: 0 !important;
       }
     }
     /* Mobile: the drawer becomes a modal sheet over the dashboard, so the
@@ -134,9 +140,10 @@ Liquid Glass:
     /* Floating glass panel on wide screens: the sidebar itself becomes a
        glass card — translucent tint + blur of the background image, large
        radius, inset rim + drop shadow. The margins carve the floating gaps
-       out of the shell (see card-mod-drawer); the panel comes out 32px
-       narrower than the stock sidebar — tight around its rows, no dead
-       glass at the edges. Height must shrink by the same 20px — natively
+       out of the shell (see card-mod-drawer); expanded, the panel comes
+       out 32px narrower than the stock sidebar — tight around its rows,
+       no dead glass at the edges (collapsed, the rail keeps its native
+       56px width). Height must shrink by the same 20px — natively
        it is 100% of the shell, and with margins that spilled 20px past
        the bottom edge. Below HA's narrow breakpoint the modal sheet
        (card-mod-drawer) carries the glass instead. */
