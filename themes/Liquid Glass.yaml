@@ -136,6 +136,8 @@ Liquid Glass:
   card-mod-sidebar: |
     :host {
       background: none !important;
+      /* kill any line painted with the divider color inside the sidebar */
+      --divider-color: transparent;
     }
     /* Floating glass panel on wide screens: the sidebar itself becomes a
        glass card — translucent tint + blur of the background image, large
@@ -162,17 +164,27 @@ Liquid Glass:
           0 0 8px 1px rgba(255, 255, 255, 0.10) inset,
           0 8px 32px -8px rgba(0, 0, 0, 0.45) !important;
       }
-      /* The header row is natively the full stock-sidebar width — inside
-         the narrower panel it would overflow and clip the notification
-         dot, so let it fill the panel instead. */
-      .menu {
-        width: auto !important;
-      }
     }
-    /* Remove dividers in the sidebar menu */
+    /* Header row — the same glass pill as the menu items. Natively it is
+       a full-bleed strip with a border-bottom divider; here it becomes a
+       pill (margins + radius + idle tint + rim), and the divider dies
+       three ways: the border kill, --divider-color transparent on the
+       host (catches any element painting a line with it), and the legacy
+       .divider element staying hidden. width:auto sizes the row against
+       its own margins in every mode — expanded panel, collapsed rail,
+       mobile sheet — instead of the native fixed widths. */
     .menu {
+      width: auto !important;
+      margin: 6px 10px 10px;
+      border-radius: 18px !important;
       border-bottom: none !important;
-      margin-bottom: 4px;
+      background: rgba(255, 255, 255, 0.10);
+      box-shadow: 1px 1px 2px -1px rgba(255, 255, 255, 0.30) inset, -1px -1px 2px -1px rgba(255, 255, 255, 0.20) inset;
+      transition: background 0.2s ease-in-out;
+    }
+    /* Collapsed icon rail — slim margins, like the item pills there */
+    :host(:not([expanded])) .menu {
+      margin: 6px 4px;
     }
     .divider {
       display: none !important;
