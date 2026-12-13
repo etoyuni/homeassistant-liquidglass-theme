@@ -166,20 +166,20 @@ visionos:
       background: none !important;
       backdrop-filter: none !important;
     }
-    /* Floating geometry (wide screens): the panel floats on 10px margins,
-       which eats 20px of the sidebar width — HA sizes menu rows with fixed
-       widths for the full sidebar, so they clipped. Widen the shell by the
-       same 20px: ha-sidebar keeps its native inner geometry, the panel ends
-       up exactly the standard sidebar width, and the floating gap appears
-       on the outside. The dashboard padding follows, keeping a 10px gap
-       beside the panel. :host([open]) lets HA's own "sidebar hidden" rule
-       (padding 0) still win when the sidebar is toggled off. */
+    /* Floating geometry (wide screens): the panel floats on 10px margins
+       (+20px of shell width) and is 32px narrower than the stock sidebar —
+       sized to its content instead of the fixed 256px, so there is no dead
+       glass beside the rows and the dashboard gets the freed space back.
+       Net: shell = sidebar width − 12px; the dashboard padding follows,
+       keeping the 10px floating gap beside the panel. :host([open]) lets
+       HA's own "sidebar hidden" rule (padding 0) still win when the
+       sidebar is toggled off. */
     @media (min-width: 875px) {
       .sidebar-shell {
-        width: calc(var(--ha-sidebar-width) + 20px) !important;
+        width: calc(var(--ha-sidebar-width) - 12px) !important;
       }
       :host([open]) .app-content {
-        padding-inline-start: calc(var(--ha-sidebar-width) + 20px) !important;
+        padding-inline-start: calc(var(--ha-sidebar-width) - 12px) !important;
       }
     }
     /* Mobile: the drawer becomes a modal sheet over the dashboard, so the
@@ -203,12 +203,12 @@ visionos:
     /* Floating glass panel on wide screens: the sidebar itself becomes a
        glass card — translucent tint + blur of the background image, large
        radius, inset rim + drop shadow. The margins carve the floating gaps
-       out of the widened shell (see card-mod-drawer), so the panel keeps
-       the standard sidebar width with all native inner geometry intact.
-       Height must shrink by the same 20px — natively it is 100% of the
-       shell, and with margins that spilled 20px past the bottom edge.
-       Below HA's narrow breakpoint the modal sheet (card-mod-drawer)
-       carries the glass instead. */
+       out of the shell (see card-mod-drawer); the panel comes out 32px
+       narrower than the stock sidebar — tight around its rows, no dead
+       glass at the edges. Height must shrink by the same 20px — natively
+       it is 100% of the shell, and with margins that spilled 20px past
+       the bottom edge. Below HA's narrow breakpoint the modal sheet
+       (card-mod-drawer) carries the glass instead. */
     @media (min-width: 875px) {
       :host {
         margin: 10px !important;
@@ -222,6 +222,12 @@ visionos:
           0.5px 0.5px 1px 0px rgba(255, 255, 255, 0.40) inset,
           -0.5px -0.5px 1px 0px rgba(255, 255, 255, 0.10) inset,
           0 8px 32px -8px rgba(0, 0, 0, 0.45) !important;
+      }
+      /* The header row is natively the full stock-sidebar width — inside
+         the narrower panel it would overflow and clip the notification
+         dot, so let it fill the panel instead. */
+      .menu {
+        width: auto !important;
       }
     }
     /* Remove dividers in the sidebar menu */
