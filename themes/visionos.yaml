@@ -332,6 +332,54 @@ visionos:
       background: color-mix(in srgb, var(--primary-color) 40%, transparent) !important;
       box-shadow: 0.5px 0.5px 1px 0px rgba(255, 255, 255, 0.30) inset, -0.5px -0.5px 1px 0px rgba(255, 255, 255, 0.10) inset !important;
     }
+  card-mod-top-app-bar-fixed: |
+    /* Glass header for config pages & other panels (HA 2026 top app bar).
+       The component has no glass, radius or clean edges of its own: frost
+       it, kill the divider under the row/sub-row and the scroll shadow.
+       On wide screens float it like the sidebar panel — 10px margins,
+       panel radius, rim + drop shadow. The bar is not an overlay (content
+       starts below it in .top-app-bar-fixed-adjust), so the float bumps
+       the content container by the same 10px. */
+    .top-app-bar {
+      backdrop-filter: var(--ha-card-backdrop-filter);
+    }
+    .row,
+    .sub-row {
+      border-bottom: none !important;
+    }
+    /* Two-pane variant (calendar/todo): divider at the title section */
+    #title {
+      border-right: none !important;
+    }
+    /* Scroll shadows — replaced by the glass rim on wide screens */
+    .top-app-bar.scrolled:not(.pane-header) {
+      box-shadow: none !important;
+    }
+    .scrolled .shadow-container {
+      box-shadow: none !important;
+    }
+    @media (min-width: 875px) {
+      .top-app-bar {
+        left: 10px !important;
+        right: 10px !important;
+        top: 10px !important;
+        width: auto !important;
+        border-radius: 22px !important;
+        box-shadow:
+          0.5px 0.5px 1px 0px rgba(255, 255, 255, 0.40) inset,
+          -0.5px -0.5px 1px 0px rgba(255, 255, 255, 0.10) inset,
+          0 8px 32px -8px rgba(0, 0, 0, 0.45) !important;
+      }
+      .top-app-bar.scrolled:not(.pane-header) {
+        box-shadow:
+          0.5px 0.5px 1px 0px rgba(255, 255, 255, 0.40) inset,
+          -0.5px -0.5px 1px 0px rgba(255, 255, 255, 0.10) inset,
+          0 8px 32px -8px rgba(0, 0, 0, 0.45) !important;
+      }
+      .top-app-bar-fixed-adjust {
+        top: calc(var(--total-top-app-bar-height) + var(--safe-area-inset-top, 0px) + 10px) !important;
+      }
+    }
   card-mod-root: |
     /* Hide search & assist header buttons on desktop (order: search, assist, edit).
        They stay reachable via the E / A keyboard shortcuts.
