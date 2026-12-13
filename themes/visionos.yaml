@@ -252,10 +252,21 @@ visionos:
     ha-list-item-button,
     ha-md-list-item {
       margin: 3px 8px;
-      border-radius: 999px;
+      /* HA rounds the row itself, its .selected::before highlight, the
+         inner .base container and the focus ring via --ha-border-radius-sm
+         (a small native circle) — re-point that variable at the pill radius
+         and repeat the radius with !important so the selected row gets the
+         same rounding as every other pill in the theme. */
+      --ha-border-radius-sm: 999px;
+      --ha-list-item-focus-radius: 999px;
+      border-radius: 999px !important;
       overflow: hidden;
       background: transparent;
       transition: background 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    /* Inner row container (.base) — same rounding, in case it paints */
+    ha-list-item-button::part(base) {
+      border-radius: inherit;
     }
     /* Neutralize material's rectangular state layers (2025.x) */
     ha-md-list-item {
@@ -292,7 +303,7 @@ visionos:
     ha-list-item-button.selected::before {
       background: none !important;
       opacity: 1;
-      border-radius: inherit;
+      border-radius: inherit !important;
     }
     @media (hover: hover) {
       ha-list-item-button:hover:not(.selected),
