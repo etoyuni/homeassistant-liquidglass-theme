@@ -85,7 +85,12 @@ Liquid Glass:
     /* Floating glass panel: the drawer surface stays fully transparent —
        the glass itself lives on ha-sidebar (see card-mod-sidebar), so the
        panel can float with margins and rounded corners without touching
-       the drawer layout (width is owned by home-assistant-main/mwc). */
+       the drawer layout. Two markup generations:
+       HA 2026+ (ha-drawer on Web Awesome) and 2025.x (mdc-drawer). */
+    .sidebar-shell {
+      background: none !important;
+      backdrop-filter: none !important;
+    }
     .mdc-drawer,
     .mdc-drawer__content {
       background: none !important;
@@ -93,6 +98,12 @@ Liquid Glass:
     }
     /* Mobile: the drawer becomes a modal sheet over the dashboard, so the
        blur frosts real cards. Rounded trailing edge, like an iPadOS sheet. */
+    wa-drawer::part(panel) {
+      background-color: var(--app-header-background-color) !important;
+      backdrop-filter: var(--ha-card-backdrop-filter) !important;
+      border-radius: 0 24px 24px 0;
+      box-shadow: 1px 0 2px -1px rgba(255, 255, 255, 0.20) inset, 3px 0 16px -4px rgba(0, 0, 0, 0.45);
+    }
     .mdc-drawer--modal {
       background-color: var(--app-header-background-color) !important;
       backdrop-filter: var(--ha-card-backdrop-filter) !important;
@@ -112,6 +123,7 @@ Liquid Glass:
     @media (min-width: 875px) {
       :host {
         margin: 10px !important;
+        width: auto !important;
         border-radius: 24px !important;
         overflow: hidden !important;
         background: var(--app-header-background-color) !important;
