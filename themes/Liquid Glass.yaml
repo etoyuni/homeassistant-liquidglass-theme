@@ -34,10 +34,10 @@ Liquid Glass:
   text-dark-color: var(--primary-text-color)
 
   # Sidebar Menu
-  sidebar-background-color: var(--secondary-background-color)
+  sidebar-background-color: color-mix(in srgb, var(--secondary-background-color) 70%, transparent) # fallback without card-mod
   sidebar-icon-color: var(--light-primary-color)
   sidebar-text-color: "#F1F1F1"
-  sidebar-selected-background-color: var(--primary-background-color)
+  sidebar-selected-background-color: color-mix(in srgb, var(--primary-color) 45%, transparent) # same recipe as the selected pill
   sidebar-selected-icon-color: var(--primary-text-color)
   sidebar-selected-text-color: var(--sidebar-selected-icon-color)
 
@@ -81,16 +81,118 @@ Liquid Glass:
   mcg-title-letter-spacing: 0.08em
 
   card-mod-theme: "Liquid Glass"
+  card-mod-drawer: |
+    /* Floating glass panel: the drawer surface stays fully transparent —
+       the glass itself lives on ha-sidebar (see card-mod-sidebar), so the
+       panel can float with margins and rounded corners without touching
+       the drawer layout (width is owned by home-assistant-main/mwc). */
+    .mdc-drawer,
+    .mdc-drawer__content {
+      background: none !important;
+      backdrop-filter: none !important;
+    }
+    /* Mobile: the drawer becomes a modal sheet over the dashboard, so the
+       blur frosts real cards. Rounded trailing edge, like an iPadOS sheet. */
+    .mdc-drawer--modal {
+      background-color: var(--app-header-background-color) !important;
+      backdrop-filter: var(--ha-card-backdrop-filter) !important;
+      border-radius: 0 24px 24px 0;
+      box-shadow: 1px 0 2px -1px rgba(255, 255, 255, 0.20) inset, 3px 0 16px -4px rgba(0, 0, 0, 0.45) !important;
+    }
   card-mod-sidebar: |
     :host {
       background: none !important;
     }
+    /* Floating glass panel on wide screens: the sidebar itself becomes a
+       glass card — translucent tint + blur of the background image, large
+       radius, inset rim + drop shadow. Margins carve the floating gaps out
+       of the standard sidebar width, so no layout surgery is needed.
+       Below HA's narrow breakpoint the modal sheet (card-mod-drawer)
+       carries the glass instead. */
+    @media (min-width: 875px) {
+      :host {
+        margin: 10px !important;
+        border-radius: 24px !important;
+        overflow: hidden !important;
+        background: var(--app-header-background-color) !important;
+        backdrop-filter: var(--ha-card-backdrop-filter) !important;
+        box-shadow:
+          3px 3px 0.5px -3.5px rgba(255, 255, 255, 0.30) inset,
+          -2px -2px 0.5px -2px rgba(255, 255, 255, 0.30) inset,
+          0 0 8px 1px rgba(255, 255, 255, 0.10) inset,
+          0 8px 32px -8px rgba(0, 0, 0, 0.45) !important;
+      }
+    }
     /* Remove dividers in the sidebar menu */
     .menu {
       border-bottom: none !important;
+      margin-bottom: 4px;
     }
     .divider {
       display: none !important;
+    }
+
+    /* Menu items as glass pills — same language as the header tab pills.
+       Both markup generations: HA ≥ 2026 (ha-list-item-button) and
+       2025.x (ha-md-list-item). */
+    ha-list-item-button,
+    ha-md-list-item {
+      margin: 3px 10px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: transparent;
+      transition: background 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    /* Neutralize material's rectangular state layers (2025.x) */
+    ha-md-list-item {
+      --md-list-item-container-color: transparent;
+      --md-list-item-hover-state-layer-opacity: 0;
+      --md-list-item-focus-state-layer-opacity: 0;
+      --md-list-item-pressed-state-layer-opacity: 0;
+      --md-ripple-color: transparent;
+    }
+    /* Selected pill — the active-tab recipe. The .selected class is
+       HA 2026+, [selected] is the 2025.x era. */
+    ha-list-item-button.selected,
+    ha-md-list-item.selected,
+    ha-md-list-item[selected] {
+      --md-list-item-container-color: transparent;
+      background: color-mix(in srgb, var(--primary-color) 45%, transparent) !important;
+      box-shadow: 2px 2px 0.5px -2.5px rgba(255, 255, 255, 0.35) inset, -1px -1px 1px -1px rgba(255, 255, 255, 0.25) inset !important;
+    }
+    /* HA 2026+ paints its own selection highlight in ::before — turn it
+       off, the host background above is the pill now */
+    ha-list-item-button.selected::before {
+      background: none !important;
+      opacity: 1;
+      border-radius: inherit;
+    }
+    @media (hover: hover) {
+      ha-list-item-button:hover:not(.selected),
+      ha-md-list-item:hover:not(.selected):not([selected]) {
+        background: rgba(255, 255, 255, 0.18) !important;
+        box-shadow: 1px 1px 2px -1px rgba(255, 255, 255, 0.30) inset, -1px -1px 2px -1px rgba(255, 255, 255, 0.20) inset !important;
+      }
+    }
+
+    /* Profile row — same pill, hover only */
+    .profile {
+      margin: 4px 10px 8px;
+      border-radius: 18px;
+      transition: background 0.2s ease-in-out;
+    }
+    .profile:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Legacy sidebar (HA < 2024.8, paper-listbox era) */
+    paper-icon-item {
+      margin: 3px 10px;
+      border-radius: 18px;
+    }
+    paper-icon-item.iron-selected {
+      background: color-mix(in srgb, var(--primary-color) 45%, transparent) !important;
+      box-shadow: 2px 2px 0.5px -2.5px rgba(255, 255, 255, 0.35) inset, -1px -1px 1px -1px rgba(255, 255, 255, 0.25) inset !important;
     }
   app-header-selection-bar-color: transparent
   # Kill the divider between the tab bar and the content
