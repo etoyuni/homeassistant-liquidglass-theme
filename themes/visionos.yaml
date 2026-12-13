@@ -252,16 +252,14 @@ visionos:
       --md-list-item-pressed-state-layer-opacity: 0;
       --md-ripple-color: transparent;
     }
-    /* HA 2026 sizes menu rows with a fixed width (--ha-sidebar-expanded-item-width);
-       pull it in by the pill's own margins so the row's total footprint stays
-       native and the trailing notification badge never clips. The narrow modal
-       sheet uses its own 240px width. The collapsed icon rail keeps native
-       4px margins instead of the pill's 8px. */
+    /* HA 2026 sizes menu rows with fixed widths tuned for the native 4px
+       start margin — recomputing from those left a dead strip of glass at
+       the panel's right edge. Size rows from the panel width instead, so
+       the pill's own margins are the only inset (symmetric 8px) and the
+       trailing badge never clips. The collapsed icon rail keeps native
+       4px margins. */
     :host([expanded]) ha-list-item-button {
-      width: calc(var(--ha-sidebar-expanded-item-width, 248px) - 16px) !important;
-    }
-    :host([narrow][expanded]) ha-list-item-button {
-      width: calc(240px - var(--safe-area-inset-left, 0px) - 16px) !important;
+      width: calc(var(--ha-sidebar-width, 256px) - 16px) !important;
     }
     :host(:not([expanded])) ha-list-item-button {
       margin: 3px 4px;
